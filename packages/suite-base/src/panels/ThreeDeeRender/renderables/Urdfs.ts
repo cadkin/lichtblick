@@ -141,6 +141,23 @@ export type UrdfUserData = BaseUserData & {
   sourceType: LayerSettingsCustomUrdf["sourceType"] | undefined;
   parameter: string | undefined;
   renderables: Map<string, Renderable>;
+  /** The most recently parsed robot (frame prefix applied); kept until the URDF is cleared. */
+  robot: UrdfRobot | undefined;
+  baseUrl: string | undefined;
+};
+
+/** A loaded URDF instance, as offered to robot state previews (see UrdfGhosts). */
+export type UrdfSource = {
+  instanceId: string;
+  /** Readable name for settings UIs. */
+  label: string;
+  kind: "topic" | "custom";
+  /** Sort key: topic-based URDFs first, then custom layers in layer order. */
+  order: number;
+  visible: boolean;
+  displayMode: "auto" | "visual" | "collision";
+  robot: UrdfRobot;
+  baseUrl: string | undefined;
 };
 
 enum EmbeddedMaterialUsage {
@@ -208,6 +225,37 @@ export class Urdfs extends SceneExtension<UrdfRenderable> {
         this.#loadUrdf({ instanceId, urdf: undefined });
       }
     }
+  }
+
+  /** Every URDF instance that has been parsed, whether or not it is currently visible. */
+  public getUrdfSources(): UrdfSource[] {
+    const sources: UrdfSource[] = [];
+    for (const [instanceId, renderable] of this.renderables) {
+      const { robot, baseUrl, settings } = renderable.userData;
+      if (robot == undefined) {
+        continue;
+      }
+      const isTopic = instanceId === TOPIC_NAME || instanceId === PARAM_KEY;
+      sources.push({
+        instanceId,
+        label: isTopic
+          ? instanceId === TOPIC_NAME
+            ? TOPIC_NAME
+            : PARAM_DISPLAY_NAME
+          : settings.label,
+        kind: isTopic ? "topic" : "custom",
+        order: isTopic
+          ? instanceId === TOPIC_NAME
+            ? 0
+            : 1
+          : (this.renderer.config.layers[instanceId]?.order ?? 0),
+        visible: settings.visible,
+        displayMode: settings.displayMode,
+        robot,
+        baseUrl,
+      });
+    }
+    return sources;
   }
 
   public override getSubscriptions(): readonly AnyRendererSubscription[] {
@@ -847,6 +895,8 @@ export class Urdfs extends SceneExtension<UrdfRenderable> {
         sourceType,
         topic,
         parameter,
+        robot: undefined,
+        baseUrl: undefined,
       });
       this.add(renderable);
       this.renderables.set(instanceId, renderable);
@@ -864,6 +914,8 @@ export class Urdfs extends SceneExtension<UrdfRenderable> {
     }
 
     if (!urdf) {
+      renderable.userData.robot = undefined;
+      renderable.userData.baseUrl = undefined;
       const path = renderable.userData.settingsPath;
       this.renderer.settings.errors.remove(path, PARSE_URDF_ERR);
       this.renderer.settings.errors.remove(path, MISSING_TRANSFORM);
@@ -932,6 +984,8 @@ export class Urdfs extends SceneExtension<UrdfRenderable> {
     const settings = renderable.userData.settings;
     const instanceId = settings.instanceId;
     const displayMode = settings.displayMode;
+    renderable.userData.robot = robot;
+    renderable.userData.baseUrl = baseUrl;
     const fallbackColor = settings.fallbackColor
       ? stringToRgba(makeRgba(), settings.fallbackColor)
       : undefined;
@@ -1068,12 +1122,19 @@ export function createRenderable(args: {
   renderer: IRenderer;
   baseUrl?: string;
   fallbackColor?: ColorRGBA;
+  /** Colour of a robot state preview ghost; only used when `preview` is set. */
+  previewColor?: ColorRGBA;
+  /** Render as a preview ghost: one colour that overrides materials. */
+  preview?: boolean;
 }): Renderable {
-  const { visual, robot, id, frameId, renderer, baseUrl, fallbackColor } = args;
-  const name = `${frameId}-${id}-${visual.geometry.geometryType}`;
+  const { visual, robot, id, frameId, renderer, baseUrl, fallbackColor, previewColor } = args;
+  const preview = args.preview ?? false;
+  const name = `${frameId}-${id}-${visual.geometry.geometryType}${preview ? "-preview" : ""}`;
   const orientation = eulerToQuaternion(visual.origin.rpy);
   const pose = { position: visual.origin.xyz, orientation };
-  const color = getColor(visual, robot) ?? fallbackColor ?? DEFAULT_COLOR;
+  const color = preview
+    ? (previewColor ?? DEFAULT_COLOR)
+    : (getColor(visual, robot) ?? fallbackColor ?? DEFAULT_COLOR);
   const type = visual.geometry.geometryType;
   switch (type) {
     case "box": {
@@ -1100,7 +1161,9 @@ export function createRenderable(args: {
         visual.geometry.filename.toLowerCase().endsWith(".glb");
       // Use embedded materials if the mesh is a Collada file
       const embedded =
-        isCollada || isGLTF ? EmbeddedMaterialUsage.Use : EmbeddedMaterialUsage.Ignore;
+        (isCollada || isGLTF) && !preview
+          ? EmbeddedMaterialUsage.Use
+          : EmbeddedMaterialUsage.Ignore;
       const marker = createMeshMarker(frameId, pose, embedded, visual.geometry, baseUrl, color);
       return new RenderableMeshResource(name, marker, undefined, renderer, {
         referenceUrl: baseUrl,

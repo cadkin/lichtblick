@@ -387,6 +387,9 @@ addRosDataType(POLYGON_STAMPED_DATATYPES, "geometry_msgs/PolygonStamped");
 export const JOINTSTATE_DATATYPES = new Set<string>();
 addRosDataType(JOINTSTATE_DATATYPES, "sensor_msgs/JointState");
 
+export const JOINT_TRAJECTORY_DATATYPES = new Set<string>();
+addRosDataType(JOINT_TRAJECTORY_DATATYPES, "trajectory_msgs/JointTrajectory");
+
 export const IMAGE_MARKER_DATATYPES = new Set<string>();
 addRosDataType(IMAGE_MARKER_DATATYPES, "visualization_msgs/ImageMarker");
 
