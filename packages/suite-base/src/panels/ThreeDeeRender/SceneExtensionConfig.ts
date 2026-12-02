@@ -22,6 +22,7 @@ import { Poses } from "@lichtblick/suite-base/panels/ThreeDeeRender/renderables/
 import { PublishSettings } from "@lichtblick/suite-base/panels/ThreeDeeRender/renderables/PublishSettings";
 import { FoxgloveSceneEntities } from "@lichtblick/suite-base/panels/ThreeDeeRender/renderables/SceneEntities";
 import { SceneSettings } from "@lichtblick/suite-base/panels/ThreeDeeRender/renderables/SceneSettings";
+import { UrdfGhosts } from "@lichtblick/suite-base/panels/ThreeDeeRender/renderables/UrdfGhosts";
 import { Urdfs } from "@lichtblick/suite-base/panels/ThreeDeeRender/renderables/Urdfs";
 import { VelodyneScans } from "@lichtblick/suite-base/panels/ThreeDeeRender/renderables/VelodyneScans";
 
@@ -118,6 +119,10 @@ export const DEFAULT_SCENE_EXTENSION_CONFIG: SceneExtensionConfig = {
     },
     [Urdfs.extensionId]: {
       init: (renderer: IRenderer) => new Urdfs(renderer),
+    },
+    [UrdfGhosts.extensionId]: {
+      init: (renderer: IRenderer) => new UrdfGhosts(renderer),
+      supportedInterfaceModes: ["3d"],
     },
     [VelodyneScans.extensionId]: {
       init: (renderer: IRenderer) => new VelodyneScans(renderer),
