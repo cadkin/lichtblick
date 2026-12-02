@@ -155,6 +155,10 @@ export const threeDee = {
     "When selecting a marker, this global variable will be set to the marker ID",
   showOutline: "Show outline",
 
+  // Interactive markers
+  gizmoScale: "Gizmo scale",
+  gizmoScaleHelp: "Multiplier applied to the size of the drag handles of each interactive marker",
+
   // Poses
   covariance: "Covariance",
   covarianceColor: "Covariance color",

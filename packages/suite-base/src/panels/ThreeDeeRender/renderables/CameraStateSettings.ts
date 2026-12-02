@@ -117,6 +117,11 @@ export class CameraStateSettings extends SceneExtension implements ICameraHandle
     this.#controls.listenToKeyEvents(canvas);
   }
 
+  // eslint-disable-next-line @lichtblick/no-boolean-parameters
+  public setInputLocked(locked: boolean): void {
+    this.#controls.enabled = !locked;
+  }
+
   public override dispose(): void {
     // for camera settings
     this.renderer.off("cameraMove", this.#handleCameraMove);

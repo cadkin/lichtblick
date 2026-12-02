@@ -345,6 +345,9 @@ addRosDataType(MARKER_ARRAY_DATATYPES, "visualization_msgs/MarkerArray");
 // Support the legacy "studio_msgs/MarkerArray" datatype name
 addRosDataType(MARKER_ARRAY_DATATYPES, "studio_msgs/MarkerArray");
 
+export const INTERACTIVE_MARKER_UPDATE_DATATYPES = new Set<string>();
+addRosDataType(INTERACTIVE_MARKER_UPDATE_DATATYPES, "visualization_msgs/InteractiveMarkerUpdate");
+
 export const OCCUPANCY_GRID_DATATYPES = new Set<string>();
 addRosDataType(OCCUPANCY_GRID_DATATYPES, "nav_msgs/OccupancyGrid");
 

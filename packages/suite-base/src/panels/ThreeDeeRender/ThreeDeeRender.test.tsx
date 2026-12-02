@@ -100,6 +100,7 @@ const createMockRenderer = (overrides?: Record<string, any>) => {
       setPublishClickType: jest.fn(),
       publishClickType: "point",
     },
+    sceneExtensions: new Map(),
     settleVideoDecodes: jest.fn().mockResolvedValue(undefined),
   };
 

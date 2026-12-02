@@ -31,4 +31,10 @@ export interface ICameraHandler extends SceneExtension {
    * @param pixelRatio - The device pixel ratio (device pixels per CSS pixel)
    */
   handleResize(width: number, height: number, pixelRatio: number): void;
+  /**
+   * Temporarily stops the camera from reacting to pointer input, e.g. while another tool is
+   * dragging an object in the scene. Has no effect if the camera does not respond to input.
+   * @param locked - true to ignore pointer input, false to restore normal behavior
+   */
+  setInputLocked(locked: boolean): void;
 }

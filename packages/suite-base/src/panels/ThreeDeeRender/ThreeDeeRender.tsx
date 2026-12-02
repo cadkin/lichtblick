@@ -53,6 +53,8 @@ import { RendererOverlay } from "./RendererOverlay";
 import { useStyles } from "./ThreeDeeRender.style";
 import { CameraState, DEFAULT_CAMERA_STATE } from "./camera";
 import {
+  INTERACTIVE_MARKER_FEEDBACK_ROS1_SCHEMA,
+  INTERACTIVE_MARKER_FEEDBACK_ROS2_SCHEMA,
   PublishRos1Datatypes,
   PublishRos2Datatypes,
   makePointMessage,
@@ -60,6 +62,10 @@ import {
   makePoseMessage,
 } from "./publish";
 import type { LayerSettingsTransform } from "./renderables/FrameAxes";
+import {
+  InteractiveMarkers,
+  InteractiveMarkersEventMap,
+} from "./renderables/InteractiveMarkers/InteractiveMarkers";
 import { PublishClickEventMap } from "./renderables/PublishClickTool";
 import { DEFAULT_PUBLISH_SETTINGS } from "./renderables/PublishSettings";
 import { Shared3DPanelState, ThreeDeeRenderProps } from "./types";
@@ -631,7 +637,7 @@ export function ThreeDeeRender(props: Readonly<ThreeDeeRenderProps>): React.JSX.
       }
       if (shouldSubscribe) {
         const sampling =
-          rendererSubscription.preload === true
+          rendererSubscription.preload === true || rendererSubscription.allMessages === true
             ? undefined
             : { mode: "latest-per-render-tick" as const };
         newSubscriptions.push({
@@ -963,6 +969,71 @@ export function ThreeDeeRender(props: Readonly<ThreeDeeRenderProps>): React.JSX.
     renderer?.followFrameId,
     renderer?.publishClickTool,
   ]);
+
+  // Advertise a feedback topic for every interactive marker server and forward the feedback that
+  // the interactive marker extension generates while the user drags a handle
+  const interactiveMarkers = useMemo(() => {
+    const extension = renderer?.sceneExtensions.get(InteractiveMarkers.extensionId);
+    return extension instanceof InteractiveMarkers ? extension : undefined;
+  }, [renderer]);
+
+  useEffect(() => {
+    const profile = context.dataSourceProfile;
+    if (!interactiveMarkers || (profile !== "ros1" && profile !== "ros2")) {
+      return;
+    }
+    const datatypes = profile === "ros2" ? PublishRos2Datatypes : PublishRos1Datatypes;
+    const schemaName =
+      profile === "ros2"
+        ? INTERACTIVE_MARKER_FEEDBACK_ROS2_SCHEMA
+        : INTERACTIVE_MARKER_FEEDBACK_ROS1_SCHEMA;
+
+    const advertised = new Set<string>();
+    const syncAdvertisements = () => {
+      const wanted = new Set(interactiveMarkers.getFeedbackTopics());
+      for (const topic of wanted) {
+        if (!advertised.has(topic)) {
+          context.advertise?.(topic, schemaName, { datatypes });
+          advertised.add(topic);
+        }
+      }
+      for (const topic of advertised) {
+        if (!wanted.has(topic)) {
+          context.unadvertise?.(topic);
+          advertised.delete(topic);
+        }
+      }
+    };
+    const onFeedback = (
+      event: InteractiveMarkersEventMap["foxglove.interactive-marker-feedback"],
+    ) => {
+      if (!advertised.has(event.topic)) {
+        return;
+      }
+      try {
+        context.publish?.(event.topic, event.message);
+      } catch (error) {
+        log.info(error);
+      }
+    };
+
+    syncAdvertisements();
+    interactiveMarkers.addEventListener(
+      "foxglove.interactive-marker-servers-change",
+      syncAdvertisements,
+    );
+    interactiveMarkers.addEventListener("foxglove.interactive-marker-feedback", onFeedback);
+    return () => {
+      interactiveMarkers.removeEventListener(
+        "foxglove.interactive-marker-servers-change",
+        syncAdvertisements,
+      );
+      interactiveMarkers.removeEventListener("foxglove.interactive-marker-feedback", onFeedback);
+      for (const topic of advertised) {
+        context.unadvertise?.(topic);
+      }
+    };
+  }, [context, context.dataSourceProfile, interactiveMarkers]);
 
   const onClickPublish = useCallback(() => {
     if (publishActive) {

@@ -197,6 +197,11 @@ export type RendererSubscription<T = unknown> = {
   /** Preload the full history of topic messages as a best effort */
   preload?: boolean;
   /**
+   * Deliver every message instead of only the latest message per render tick. Needed when each
+   * message carries different information, such as incremental updates.
+   */
+  allMessages?: boolean;
+  /**
    * By default, topic subscriptions are only created when the topic visibility
    * has been toggled on by the user in the settings sidebar. Override this
    * behavior with a custom shouldSubscribe callback. This callback will be

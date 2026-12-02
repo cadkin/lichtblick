@@ -76,6 +76,7 @@ import {
 } from "./normalizeMessages";
 import { CameraStateSettings } from "./renderables/CameraStateSettings";
 import { ImageMode } from "./renderables/ImageMode/ImageMode";
+import { InteractiveMarkers } from "./renderables/InteractiveMarkers/InteractiveMarkers";
 import { MeasurementTool } from "./renderables/MeasurementTool";
 import { PublishClickTool } from "./renderables/PublishClickTool";
 import { MarkerPool } from "./renderables/markers/MarkerPool";
@@ -1565,7 +1566,11 @@ export class Renderer extends EventEmitter<RendererEvents> implements IRenderer 
     }
 
     // Disable picking while a tool is active
-    if (this.measurementTool.state !== "idle" || this.publishClickTool.state !== "idle") {
+    if (
+      this.measurementTool.state !== "idle" ||
+      this.publishClickTool.state !== "idle" ||
+      this.#interactiveMarkersActive()
+    ) {
       return;
     }
 
@@ -1603,12 +1608,22 @@ export class Renderer extends EventEmitter<RendererEvents> implements IRenderer 
     this.emit("renderablesClicked", selections, cursorCoords, this);
   };
 
+  /** True while the user is hovering or dragging an interactive marker handle */
+  #interactiveMarkersActive(): boolean {
+    const extension = this.sceneExtensions.get(InteractiveMarkers.extensionId);
+    return extension instanceof InteractiveMarkers && extension.isInteracting();
+  }
+
   readonly #hoverHandler = (cursorCoords: THREE.Vector2): void => {
     if (!this.#pickingEnabled) {
       return;
     }
     // Disable hover picking while a tool is active
-    if (this.measurementTool.state !== "idle" || this.publishClickTool.state !== "idle") {
+    if (
+      this.measurementTool.state !== "idle" ||
+      this.publishClickTool.state !== "idle" ||
+      this.#interactiveMarkersActive()
+    ) {
       return;
     }
 

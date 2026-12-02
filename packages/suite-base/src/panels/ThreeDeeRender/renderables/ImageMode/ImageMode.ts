@@ -972,6 +972,10 @@ export class ImageMode
     return this.#camera;
   }
 
+  public setInputLocked(): void {
+    // Image mode does not host interactive markers, so there is nothing to lock
+  }
+
   public handleResize(width: number, height: number, _pixelRatio: number): void {
     this.#camera.setCanvasSize(width, height);
     this.#updateAnnotationsScale();

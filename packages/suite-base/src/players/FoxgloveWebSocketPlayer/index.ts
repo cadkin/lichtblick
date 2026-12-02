@@ -137,7 +137,7 @@ export default class FoxgloveWebSocketPlayer implements Player {
   #servicesByName = new Map<string, ResolvedService>();
   #serviceResponseCbs = new Map<
     ServiceCallRequest["callId"],
-    (response: ServiceCallResponse) => void
+    { resolve: (response: ServiceCallResponse) => void; reject: (error: Error) => void }
   >();
   #publishedTopics?: Map<string, Set<string>>;
   #subscribedTopics?: Map<string, Set<string>>;
@@ -815,8 +815,17 @@ export default class FoxgloveWebSocketPlayer implements Player {
         });
         return;
       }
-      responseCallback(response);
+      responseCallback.resolve(response);
       this.#serviceResponseCbs.delete(response.callId);
+    });
+
+    this.#client.on("serviceCallFailure", (failure) => {
+      const responseCallback = this.#serviceResponseCbs.get(failure.callId);
+      if (!responseCallback) {
+        return;
+      }
+      this.#serviceResponseCbs.delete(failure.callId);
+      responseCallback.reject(new Error(failure.message));
     });
 
     this.#client.on("connectionGraphUpdate", (event) => {
@@ -1158,13 +1167,16 @@ export default class FoxgloveWebSocketPlayer implements Player {
     this.#client.sendServiceCallRequest(serviceCallRequest);
 
     return await new Promise<Record<string, unknown>>((resolve, reject) => {
-      this.#serviceResponseCbs.set(serviceCallRequest.callId, (response: ServiceCallResponse) => {
-        try {
-          const data = parsedResponse.deserialize(response.data);
-          resolve(data as Record<string, unknown>);
-        } catch (error: unknown) {
-          reject(error instanceof Error ? error : new Error(String(error)));
-        }
+      this.#serviceResponseCbs.set(serviceCallRequest.callId, {
+        resolve: (response: ServiceCallResponse) => {
+          try {
+            const data = parsedResponse.deserialize(response.data);
+            resolve(data as Record<string, unknown>);
+          } catch (error: unknown) {
+            reject(error instanceof Error ? error : new Error(String(error)));
+          }
+        },
+        reject,
       });
     });
   }

@@ -11,6 +11,7 @@ import { FrameAxes } from "@lichtblick/suite-base/panels/ThreeDeeRender/renderab
 import { Grids } from "@lichtblick/suite-base/panels/ThreeDeeRender/renderables/Grids";
 import { ImageMode } from "@lichtblick/suite-base/panels/ThreeDeeRender/renderables/ImageMode/ImageMode";
 import { Images } from "@lichtblick/suite-base/panels/ThreeDeeRender/renderables/Images";
+import { InteractiveMarkers } from "@lichtblick/suite-base/panels/ThreeDeeRender/renderables/InteractiveMarkers/InteractiveMarkers";
 import { LaserScans } from "@lichtblick/suite-base/panels/ThreeDeeRender/renderables/LaserScans";
 import { Markers } from "@lichtblick/suite-base/panels/ThreeDeeRender/renderables/Markers";
 import { OccupancyGrids } from "@lichtblick/suite-base/panels/ThreeDeeRender/renderables/OccupancyGrids";
@@ -86,6 +87,10 @@ export const DEFAULT_SCENE_EXTENSION_CONFIG: SceneExtensionConfig = {
     },
     [Markers.extensionId]: {
       init: (renderer: IRenderer) => new Markers(renderer),
+    },
+    [InteractiveMarkers.extensionId]: {
+      init: (renderer: IRenderer) => new InteractiveMarkers(renderer),
+      supportedInterfaceModes: ["3d"],
     },
     [FoxgloveSceneEntities.extensionId]: {
       init: (renderer: IRenderer) => new FoxgloveSceneEntities(renderer),
