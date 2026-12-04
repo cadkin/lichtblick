@@ -3,7 +3,7 @@
 
   inputs = {
     nixpkgs = {
-      url = "github:NixOS/nixpkgs/release-26.05";
+      url = "github:NixOS/nixpkgs/release-26.11";
     };
 
     parts = {

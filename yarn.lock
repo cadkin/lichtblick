@@ -2,7 +2,7 @@
 # Manual changes might be lost - proceed with caution!
 
 __metadata:
-  version: 10
+  version: 9
   cacheKey: 10
 
 "@actions/core@npm:1.11.1, @actions/core@npm:^1.11.1":
@@ -3504,13 +3504,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@lichtblick/rosmsg-msgs-common@npm:1.0.1, @lichtblick/rosmsg-msgs-common@npm:^1.0.1":
-  version: 1.0.1
-  resolution: "@lichtblick/rosmsg-msgs-common@npm:1.0.1"
+"@lichtblick/rosmsg-msgs-common@github:cadkin/rosmsg-msgs-common#fix/no-package-manager":
+  version: 1.0.3
+  resolution: "@lichtblick/rosmsg-msgs-common@https://github.com/cadkin/rosmsg-msgs-common.git#commit=8f566d7613ca8b429e982ae222648afaa3a15247"
   dependencies:
     "@lichtblick/message-definition": "npm:1.0.0"
     "@lichtblick/rosmsg": "npm:1.0.0"
-  checksum: 10/0c23aeb0e127489720f54561fe63a8666226280417439ee5b171b94c240e1fa557e63898e830e7f9bb119b149c8bedbc8cce8756a0b0736ecbc92369cb657a01
+  checksum: 10/67d87489db2825ec3bb68f3192721aaba069274ee7a6df98ce865b666bb798d67cfbad5458e45dc09bd2f0575198789c3301dd6e9080c55754e501d3ef16bd90
   languageName: node
   linkType: hard
 
@@ -3571,7 +3571,7 @@ __metadata:
     "@lichtblick/rosbag2-web": "npm:1.0.5"
     "@lichtblick/roslibjs": "npm:1.0.0"
     "@lichtblick/rosmsg": "npm:1.0.0"
-    "@lichtblick/rosmsg-msgs-common": "npm:1.0.1"
+    "@lichtblick/rosmsg-msgs-common": "npm:1.0.3"
     "@lichtblick/rosmsg-serialization": "npm:1.0.0"
     "@lichtblick/rosmsg2-serialization": "npm:1.0.0"
     "@lichtblick/rostime": "npm:1.0.0"
